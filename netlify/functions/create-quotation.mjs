@@ -8,6 +8,8 @@ import {
   calculateServicePrice,
   calculateTransportPrice,
   calculateAdditionalHoursPrice,
+  calculateFiscalAmount,
+  FISCAL_RECEIPT_RATE,
 } from "../../shared/quotationPricing.js";
 
 import { validateCoverage } from "../../shared/coverageValidation.js";
@@ -199,6 +201,26 @@ export default async function handler(request) {
         400
       );
     }
+
+
+// 1.1. Validar la solicitud de comprobante fiscal.
+
+if (
+  form.requiresFiscalReceipt !== undefined &&
+  typeof form.requiresFiscalReceipt !== "boolean"
+) {
+  return respond(
+    {
+      ok: false,
+      error: "La opción de comprobante fiscal no es válida.",
+    },
+    400
+  );
+}
+
+const requiresFiscalReceipt =
+  form.requiresFiscalReceipt === true;
+
 
     // 2. Validar los datos del cliente.
 
@@ -506,10 +528,28 @@ export default async function handler(request) {
     const additionalHoursCost =
       calculateAdditionalHoursPrice(duration);
 
-    const estimatedTotal =
-      servicesSubtotal +
-      additionalHoursCost +
-      transportCost;
+  
+// Calcular el presupuesto base.
+const baseTotal =
+  servicesSubtotal +
+  additionalHoursCost +
+  transportCost;
+
+// Calcular el ajuste por comprobante fiscal.
+const fiscalAmount = calculateFiscalAmount(
+  baseTotal,
+  requiresFiscalReceipt
+);
+
+// Calcular el porcentaje aplicado.
+const fiscalRate = requiresFiscalReceipt
+  ? FISCAL_RECEIPT_RATE
+  : 0;
+
+// Calcular el presupuesto total estimado.
+const estimatedTotal =
+  Math.round((baseTotal + fiscalAmount) * 100) / 100;
+
 
     if (
       !Number.isFinite(estimatedTotal) ||
@@ -553,6 +593,10 @@ export default async function handler(request) {
       servicesSubtotal,
       additionalHoursCost,
       transportCost,
+      requiresFiscalReceipt,
+      baseTotal,
+      fiscalRate,
+      fiscalAmount,
       estimatedTotal,
     };
 

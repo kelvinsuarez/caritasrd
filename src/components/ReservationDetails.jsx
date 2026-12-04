@@ -301,6 +301,53 @@ async function handleConfirmReservation() {
 
   if (!reservation) return null;
 
+
+// Recuperar la información de la cotización.
+const quotationDetails =
+  reservation.quotation_details ?? null;
+
+// Identificar el origen de la reserva.
+const hasQuotation = Boolean(quotationDetails);
+
+// Identificar si el presupuesto requiere revisión.
+const quotationModified =
+  quotationDetails?.quotationModified === true;
+
+// Recuperar la información fiscal.
+const requiresFiscalReceipt =
+  quotationDetails?.requiresFiscalReceipt ?? null;
+
+const fiscalRate =
+  quotationDetails?.fiscalRate ?? null;
+
+const fiscalAmount =
+  quotationDetails?.fiscalAmount ?? null;
+
+const baseTotal =
+  quotationDetails?.baseTotal ?? null;
+
+// Recuperar el desglose económico.
+const servicePrices =
+  quotationDetails?.servicePrices ?? null;
+
+const additionalHoursCost =
+  quotationDetails?.additionalHoursCost ?? null;
+
+const transportCost =
+  reservation.transport_cost ?? null;
+
+// Recuperar los importes de la reserva.
+const quotedTotal =
+  reservation.quoted_total ?? null;
+
+const finalTotal =
+  reservation.final_total ?? null;
+
+// Identificar si el evento es en el interior.
+const isInterior =
+  quotationDetails?.locationType === "interior";
+
+
   function displayValue(value) {
     if (value === null || value === undefined || value === "") {
       return "No especificado";
@@ -324,6 +371,59 @@ async function handleConfirmReservation() {
   function formatTime(time) {
     return time ? time.slice(0, 5) : "No especificado";
   }
+
+
+function formatPrice(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    !Number.isFinite(Number(value))
+  ) {
+    return "Pendiente de confirmación";
+  }
+
+  return `RD$${Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+
+// Determinar el origen de la reservación.
+const reservationOrigin = hasQuotation
+  ? "Procedente de una cotización"
+  : "Reserva directa";
+
+// Determinar la solicitud de comprobante fiscal.
+const fiscalReceiptLabel =
+  requiresFiscalReceipt === true
+    ? "Sí, requerido"
+    : requiresFiscalReceipt === false
+      ? "No requerido"
+      : "No especificado";
+
+// Verificar si existe un presupuesto válido.
+const hasQuotedTotal =
+  quotedTotal !== null &&
+  quotedTotal !== "" &&
+  Number.isFinite(Number(quotedTotal)) &&
+  Number(quotedTotal) > 0;
+
+// Determinar el estado del presupuesto.
+const budgetStatus = !hasQuotation
+  ? "Pendiente de cotizar"
+  : quotationModified || !hasQuotedTotal
+    ? "Pendiente de revisión"
+    : "Presupuesto estimado";
+
+// Determinar si existe un importe definitivo.
+const hasFinalTotal =
+  finalTotal !== null &&
+  finalTotal !== "" &&
+  Number.isFinite(Number(finalTotal)) &&
+  Number(finalTotal) >= 0;
+
 
   const fields = [
     ["Nombre del cliente", reservation.full_name],
@@ -405,6 +505,187 @@ async function handleConfirmReservation() {
           ))}
         </div>
 
+
+<section className="reservation-details__economics">
+  <h3 className="reservation-details__economics-title">
+    🧾 Información económica y fiscal
+  </h3>
+
+  <div className="reservation-details__economics-info">
+    <div className="reservation-details__economics-field">
+      <span className="reservation-details__economics-label">
+        Origen de la reserva
+      </span>
+
+      <strong>
+        {reservationOrigin}
+      </strong>
+    </div>
+
+    <div className="reservation-details__economics-field">
+      <span className="reservation-details__economics-label">
+        Comprobante de crédito fiscal
+      </span>
+
+      <strong>
+        {fiscalReceiptLabel}
+      </strong>
+    </div>
+
+    <div className="reservation-details__economics-field">
+      <span className="reservation-details__economics-label">
+        Estado del presupuesto
+      </span>
+
+      
+      <strong>
+        {budgetStatus}
+      </strong>
+    </div>
+  </div>
+
+  {hasQuotation &&
+    !quotationModified &&
+    hasQuotedTotal &&
+    servicePrices && (
+      <div className="reservation-details__economics-breakdown">
+        <h4 className="reservation-details__economics-subtitle">
+          Desglose del presupuesto
+        </h4>
+
+        {reservation.services?.includes("Pintacaritas") && (
+          <div className="reservation-details__economics-row">
+            <span>Pintacaritas</span>
+            <strong>
+              {formatPrice(servicePrices.pintacaritas)}
+            </strong>
+          </div>
+        )}
+
+        {reservation.services?.includes("Hair Party") && (
+          <div className="reservation-details__economics-row">
+            <span>Hair Party</span>
+            <strong>
+              {formatPrice(servicePrices.hairParty)}
+            </strong>
+          </div>
+        )}
+
+        {reservation.services?.includes(
+          "Stand de glitter para adultos"
+        ) && (
+          <div className="reservation-details__economics-row">
+            <span>Stand de glitter para adultos</span>
+            <strong>
+              {formatPrice(servicePrices.glitter)}
+            </strong>
+          </div>
+        )}
+
+        <div className="reservation-details__economics-row">
+          <span>Horas adicionales</span>
+          <strong>
+            {formatPrice(additionalHoursCost)}
+          </strong>
+        </div>
+
+        <div className="reservation-details__economics-row">
+          <span>Transporte</span>
+          <strong>
+            {isInterior && transportCost !== null
+              ? "Desde "
+              : ""}
+            {formatPrice(transportCost)}
+          </strong>
+        </div>
+
+
+<div className="reservation-details__economics-row reservation-details__economics-row--subtotal">
+  <span>Subtotal antes del ajuste</span>
+
+  <strong>
+    {isInterior && baseTotal !== null
+      ? "Desde "
+      : ""}
+    {formatPrice(baseTotal)}
+  </strong>
+</div>
+
+{requiresFiscalReceipt === true && (
+  <div className="reservation-details__economics-row reservation-details__economics-row--fiscal">
+    <span>
+      Ajuste por comprobante fiscal
+      {fiscalRate !== null &&
+        Number.isFinite(Number(fiscalRate)) &&
+        ` (${Number((Number(fiscalRate) * 100).toFixed(2))}%)`}
+    </span>
+
+    <strong>
+      {isInterior && fiscalAmount !== null
+        ? "Desde "
+        : ""}
+      {formatPrice(fiscalAmount)}
+    </strong>
+  </div>
+)}
+
+      </div>
+    )}
+
+<div className="reservation-details__economics-totals">
+
+  <div className="reservation-details__economics-total reservation-details__economics-total--estimated">
+    <span className="reservation-details__economics-label">
+      Presupuesto estimado
+    </span>
+
+    <strong>
+      {hasQuotation &&
+      !quotationModified &&
+      hasQuotedTotal
+        ? `${isInterior ? "Desde " : ""}${formatPrice(quotedTotal)}`
+        : budgetStatus}
+    </strong>
+  </div>
+
+  <div className="reservation-details__economics-total reservation-details__economics-total--final">
+    <span className="reservation-details__economics-label">
+      Importe definitivo
+    </span>
+
+    <strong>
+      {hasFinalTotal
+        ? formatPrice(finalTotal)
+        : "Pendiente de confirmación"}
+    </strong>
+  </div>
+
+</div>
+
+{!hasQuotation ? (
+  <p className="reservation-details__economics-notice">
+    Esta reservación fue solicitada sin una
+    cotización previa. El importe deberá ser
+    determinado por el equipo administrativo.
+  </p>
+) : quotationModified || !hasQuotedTotal ? (
+  <p className="reservation-details__economics-notice">
+    El presupuesto requiere revisión antes de
+    establecer el importe definitivo de la
+    reservación.
+  </p>
+) : (
+  <p className="reservation-details__economics-notice">
+    {isInterior
+      ? "El presupuesto corresponde a un importe estimado mínimo, sujeto a la confirmación del transporte y las condiciones del evento."
+      : "El presupuesto es estimado y está sujeto a la confirmación de las condiciones del evento."}
+  </p>
+)}
+
+</section>
+
+
+
         <div className="reservation-details__management">
   <h3>Gestionar reservación</h3>
 
@@ -416,22 +697,19 @@ async function handleConfirmReservation() {
           ✓ Confirmada
         </span>
       </p>
-      {reservation.status === "completada" && (
-        <p>
-            <strong>Equipo responsable:</strong>{" "}
-            {assignedTeam?.name ?? "No identificado"}
-        </p>
-      )}
 
       <p>
         <strong>Equipo responsable:</strong>{" "}
         {assignedTeam?.name ?? "No identificado"}
       </p>
 
-      <p className="reservation-details__notice">
-        Esta reservación ya está confirmada y tiene un equipo
-        asignado. No es necesario volver a confirmarla.
-        <button
+      
+<p className="reservation-details__notice">
+  Esta reservación ya está confirmada y tiene un equipo
+  asignado. No es necesario volver a confirmarla.
+</p>
+
+<button
   type="button"
   className="reservation-details__complete-button"
   onClick={handleCompleteReservation}
@@ -454,7 +732,7 @@ async function handleConfirmReservation() {
     {saveMessage}
   </p>
 )}
-      </p>
+
     </div>
   ) : reservation.status === "completada" ||
     reservation.status === "cancelada" ? (

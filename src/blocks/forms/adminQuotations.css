@@ -687,3 +687,103 @@
     font-size: 12px;
   }
 }
+
+
+/* =========================================
+   PAGINACIÓN DE COTIZACIONES
+========================================= */
+
+.admin-quotations__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+  padding: 20px 0 5px;
+  border-top: 1px solid #f6dce7;
+}
+
+.admin-quotations__pagination-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 20px;
+  border: 1px solid #ec1763;
+  border-radius: 12px;
+  background-color: #ec1763;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.admin-quotations__pagination-button:hover:not(:disabled) {
+  background-color: #cf1255;
+  border-color: #cf1255;
+  transform: translateY(-2px);
+}
+
+.admin-quotations__pagination-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.admin-quotations__pagination-button:focus-visible {
+  outline: 3px solid #ec1763;
+  outline-offset: 3px;
+}
+
+.admin-quotations__pagination-button:disabled {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.admin-quotations__pagination-info {
+  color: #0b2a4a;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Adaptación para dispositivos móviles */
+
+@media screen and (max-width: 480px) {
+  .admin-quotations__pagination {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .admin-quotations__pagination-info {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-bottom: 5px;
+  }
+
+  .admin-quotations__pagination-button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+
+/* Accesibilidad: movimiento reducido */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-quotations__pagination-button {
+    transition: none;
+  }
+
+  .admin-quotations__pagination-button:hover:not(:disabled) {
+    transform: none;
+  }
+}

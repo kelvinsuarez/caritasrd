@@ -426,3 +426,224 @@
   outline: 2px solid #0b2a4a;
   outline-offset: 3px;
 }
+
+
+/* ==========================================
+   INFORMACIÓN ECONÓMICA Y FISCAL
+   ========================================== */
+
+.reservation-details__economics {
+  margin: 20px;
+  padding: 24px;
+  background: #fff7fa;
+  border: 1px solid #f5d0e0;
+  border-radius: 16px;
+}
+
+.reservation-details__economics-title {
+  margin: 0 0 20px;
+  color: #0b2a4a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Información general económica */
+
+.reservation-details__economics-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.reservation-details__economics-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 15px;
+  background: #ffffff;
+  border: 1px solid #f1e4eb;
+  border-radius: 12px;
+}
+
+.reservation-details__economics-field:last-child {
+  grid-column: 1 / -1;
+}
+
+.reservation-details__economics-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.reservation-details__economics-field strong {
+  color: #0b2a4a;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Desglose del presupuesto */
+
+.reservation-details__economics-breakdown {
+  padding: 18px;
+  margin-bottom: 20px;
+  background: #ffffff;
+  border: 1px solid #f1e4eb;
+  border-radius: 12px;
+}
+
+.reservation-details__economics-subtitle {
+  margin: 0 0 14px;
+  color: #0b2a4a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.reservation-details__economics-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.reservation-details__economics-row strong {
+  color: #0b2a4a;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.reservation-details__economics-row:last-child {
+  border-bottom: none;
+}
+
+.reservation-details__economics-row--subtotal {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  color: #0b2a4a;
+  font-weight: 700;
+}
+
+.reservation-details__economics-row--fiscal,
+.reservation-details__economics-row--fiscal strong {
+  color: #ec1763;
+  font-weight: 600;
+}
+
+/* Importes totales */
+
+.reservation-details__economics-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.reservation-details__economics-total {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 12px;
+  color: #ffffff;
+}
+
+.reservation-details__economics-total--estimated {
+  background: linear-gradient(
+    135deg,
+    #ec1763,
+    #c91858
+  );
+}
+
+.reservation-details__economics-total--final {
+  background: linear-gradient(
+    135deg,
+    #0b2a4a,
+    #174b73
+  );
+}
+
+.reservation-details__economics-total
+.reservation-details__economics-label {
+  color: #ffffff;
+  opacity: 0.95;
+  font-size: 13px;
+}
+
+.reservation-details__economics-total strong {
+  color: #ffffff;
+  font-size: clamp(16px, 2.5vw, 24px);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Nota aclaratoria */
+
+.reservation-details__economics-notice {
+  margin: 18px 0 0;
+  padding: 14px;
+  background: #ffffff;
+  border-left: 3px solid #ec1763;
+  border-radius: 0 8px 8px 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Adaptación a dispositivos móviles */
+
+@media (max-width: 600px) {
+  .reservation-details__economics {
+    margin: 12px;
+    padding: 16px;
+  }
+
+  .reservation-details__economics-title {
+    font-size: 18px;
+  }
+
+  .reservation-details__economics-info,
+  .reservation-details__economics-totals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reservation-details__economics-breakdown {
+    padding: 14px;
+  }
+
+  .reservation-details__economics-row {
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .reservation-details__economics-total {
+    padding: 16px;
+  }
+
+  .reservation-details__economics-total strong {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .reservation-details__economics-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .reservation-details__economics-row strong {
+    text-align: left;
+  }
+}

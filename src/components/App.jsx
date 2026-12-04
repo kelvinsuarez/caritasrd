@@ -30,13 +30,17 @@ const handleReserveFromQuotation = (quotationData) => {
 
 
   
-  const openReservation = () => {
-    setReservationOpen(true);
-  };
+ 
+const openReservation = () => {
+  setReservationInitialData(null);
+  setReservationOpen(true);
+};
 
-  const closeReservation = () => {
-    setReservationOpen(false);
-  }
+const closeReservation = () => {
+  setReservationOpen(false);
+  setReservationInitialData(null);
+};
+
 
     const openCotization = () => {
     setCotizationOpen(true);
@@ -120,8 +124,6 @@ const handleReserveFromQuotation = (quotationData) => {
       </Routes>
 
       <Footer />
-
-      {/* MODAL PARA AGENDAR EVENTOS */}
       
       {/* MODAL PARA AGENDAR EVENTOS */}
       <EventModal

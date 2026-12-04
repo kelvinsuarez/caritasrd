@@ -107,6 +107,23 @@ const additionalHoursRow =
       ? "Incluido (RD$0)"
       : formatPrice(details.transportCost);
 
+
+// Desglose por comprobante fiscal.
+const fiscalRows =
+  details.requiresFiscalReceipt === true
+    ? [
+        priceRow(
+          "Subtotal antes del ajuste",
+          `${isInterior ? "Desde " : ""}${formatPrice(details.baseTotal)}`
+        ),
+        priceRow(
+          `Ajuste por comprobante fiscal (${details.fiscalRate * 100}%)`,
+          `${isInterior ? "Desde " : ""}${formatPrice(details.fiscalAmount)}`
+        ),
+      ].join("")
+    : "";
+
+
   const totalLabel =
     `${isInterior ? "Desde " : ""}${formatPrice(details.estimatedTotal)}`;
 
@@ -215,6 +232,8 @@ const additionalHoursRow =
             ${additionalHoursRow}
 
             ${priceRow("Transporte", transportLabel)}
+
+            ${fiscalRows}
 
           </table>
 

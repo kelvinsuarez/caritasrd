@@ -362,7 +362,7 @@
 
 /* Resaltar el total despues del ultimo separador */
 
-.quotation-form .reservation-form__summary hr:last-of-type + p {
+.quotation-form .reservation-form__summary > hr:last-of-type + p {
   padding: 20px 14px;
   margin-bottom: 18px;
 
@@ -376,7 +376,7 @@
   text-align: center;
 }
 
-.quotation-form .reservation-form__summary hr:last-of-type + p strong {
+.quotation-form .reservation-form__summary > hr:last-of-type + p strong {
   display: block;
 
   margin-bottom: 5px;
@@ -696,9 +696,9 @@
     font-size: 23px;
   }
 
-  .quotation-form .reservation-form__summary hr:last-of-type + p {
-    font-size: 21px;
-  }
+.quotation-form .reservation-form__summary > hr:last-of-type + p {
+  font-size: 21px;
+}
 
   .quotation-form .reservation-form__acceptance {
     padding: 15px;
@@ -741,5 +741,215 @@
 
   .quotation-form > .reservation-form__submit:hover:not(:disabled) {
     transform: none;
+  }
+}
+
+/* ========================================
+   COMPROBANTE DE CREDITO FISCAL
+   ======================================== */
+
+.quotation-form__fiscal {
+  min-width: 0;
+  margin: 26px 0;
+  padding: 22px;
+
+  border: 1.5px solid var(--quotation-border);
+  border-radius: 18px;
+
+  background: var(--quotation-soft-pink);
+}
+
+.quotation-form__fiscal legend {
+  padding: 0 10px;
+
+  font-family: "Funny", cursive;
+  font-size: 22px;
+
+  color: var(--quotation-pink);
+}
+
+.quotation-form__fiscal > p {
+  margin: 0 0 16px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  color: var(--quotation-blue);
+}
+
+.quotation-form__fiscal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quotation-form__fiscal-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 52px;
+  padding: 14px 16px;
+
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+
+  background: #ffffff;
+  color: var(--quotation-blue);
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.quotation-form__fiscal-options label:hover {
+  border-color: var(--quotation-pink);
+}
+
+.quotation-form__fiscal-options label:has(input:checked) {
+  border-color: var(--quotation-pink);
+  background: #fff0f5;
+
+  box-shadow: 0 3px 10px rgba(236, 23, 99, 0.06);
+}
+
+.quotation-form__fiscal-options input {
+  width: 19px;
+  height: 19px;
+
+  margin: 0;
+  flex-shrink: 0;
+
+  accent-color: var(--quotation-pink);
+  cursor: pointer;
+}
+
+.quotation-form__fiscal-options input:focus-visible {
+  outline: 2px solid var(--quotation-pink);
+  outline-offset: 3px;
+}
+
+.quotation-form__fiscal-options label:has(input:disabled),
+.quotation-form__fiscal-options input:disabled {
+  cursor: not-allowed;
+}
+
+.quotation-form__fiscal-note {
+  display: block;
+
+  margin-top: 16px;
+  padding: 12px 14px;
+
+  border-left: 3px solid var(--quotation-pink);
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  color: var(--quotation-muted);
+}
+
+/* Adaptacion a dispositivos moviles */
+
+@media (max-width: 480px) {
+  .quotation-form__fiscal {
+    margin: 20px 0;
+    padding: 15px;
+
+    border-radius: 15px;
+  }
+
+  .quotation-form__fiscal legend {
+    font-size: 20px;
+  }
+
+  .quotation-form__fiscal-options label {
+    padding: 12px;
+    font-size: 12px;
+  }
+}
+
+/* Accesibilidad */
+
+@media (prefers-reduced-motion: reduce) {
+  .quotation-form__fiscal-options label {
+    transition: none;
+  }
+}
+
+
+
+/* ========================================
+   DESGLOSE DEL AJUSTE POR COMPROBANTE FISCAL
+   ======================================== */
+
+.quotation-form__fiscal-summary {
+  min-width: 0;
+  margin: 12px 0;
+}
+
+.quotation-form__fiscal-subtotal,
+.quotation-form__fiscal-adjustment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 12px 0;
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.quotation-form__fiscal-subtotal {
+  color: var(--quotation-blue);
+  border-bottom: 1px solid var(--quotation-border);
+}
+
+.quotation-form__fiscal-adjustment {
+  color: var(--quotation-pink-dark);
+}
+
+.quotation-form__fiscal-subtotal span,
+.quotation-form__fiscal-adjustment span {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.quotation-form__fiscal-subtotal strong,
+.quotation-form__fiscal-adjustment strong {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Adaptacion a dispositivos moviles */
+
+@media (max-width: 480px) {
+  .quotation-form__fiscal-subtotal,
+  .quotation-form__fiscal-adjustment {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+
+    padding: 10px 0;
+    font-size: 13px;
+  }
+
+  .quotation-form__fiscal-subtotal strong,
+  .quotation-form__fiscal-adjustment strong {
+    font-size: 15px;
+    text-align: left;
   }
 }

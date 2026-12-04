@@ -58,17 +58,8 @@ function getEndTime(startTime, duration) {
 }
 
 
+
 export default function FormReservation({ initialData = null }) {
-
-  const estimatedTotal = Number(
-    initialData?.quotationDetails?.estimatedTotal
-  );
-
-  const hasEstimatedTotal =
-    initialData?.quotationDetails?.estimatedTotal != null &&
-    Number.isFinite(estimatedTotal) &&
-    estimatedTotal > 0;
-
 
   const [step, setStep] = useState(1);
 
@@ -79,8 +70,48 @@ export default function FormReservation({ initialData = null }) {
     photoAuthorization: "",
   }));
 
+  // Información del presupuesto y comprobante fiscal.
+  const quotationDetails = form.quotationDetails;
+
+
+// Identificar si la reserva procede de una cotización.
+const hasQuotation = Boolean(quotationDetails);
+
+// Obtener la ubicación geográfica de la cotización.
+const quotedLocation = hasQuotation
+  ? quotationDetails.locationType === "santo_domingo"
+    ? "Santo Domingo"
+    : [
+        quotationDetails.municipality,
+        quotationDetails.province,
+      ]
+        .filter(Boolean)
+        .join(", ")
+  : "";
+
+
+  const estimatedTotal = Number(
+    quotationDetails?.estimatedTotal
+  );
+
+  const hasEstimatedTotal =
+    quotationDetails?.estimatedTotal != null &&
+    Number.isFinite(estimatedTotal) &&
+    estimatedTotal > 0;
+
+  const requiresFiscalReceipt =
+    quotationDetails?.requiresFiscalReceipt === true;
+
+  const baseTotal = quotationDetails?.baseTotal ?? null;
+
+  const fiscalRate = quotationDetails?.fiscalRate ?? 0;
+
+  const fiscalAmount = quotationDetails?.fiscalAmount ?? 0;
+
+
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [quotationModified, setQuotationModified] = useState(false);
   const [availability, setAvailability] = useState(null);
   const [checkingAvailability, setCheckingAvailability] = useState(false);
 
@@ -156,39 +187,64 @@ export default function FormReservation({ initialData = null }) {
   };
 }, [form.eventDate, form.startTime, form.duration]);
 
-  const updateField = (field, value) => {
-    
-    if (
-      ["eventDate", "startTime", "duration"].includes(field)
-    ) {
-      setAvailability(null);
-      setCheckingAvailability(false);
-    }
+  
+const updateField = (field, value) => {
 
-    setForm((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
+  // Detectar cambios que afectan el presupuesto original.
+  const pricingFields = [
+    "duration",
+    "childrenCount",
+  ];
 
-    setErrors((previous) => ({
-      ...previous,
-      [field]: "",
-    }));
-  };
+  if (
+    quotationDetails &&
+    pricingFields.includes(field) &&
+    form[field] !== value
+  ) {
+    setQuotationModified(true);
+  }
 
-  const toggleService = (service) => {
-    setForm((previous) => ({
-      ...previous,
-      services: previous.services.includes(service)
-        ? previous.services.filter((item) => item !== service)
-        : [...previous.services, service],
-    }));
+  // Reiniciar la consulta de disponibilidad.
+  if (
+    ["eventDate", "startTime", "duration"].includes(field)
+  ) {
+    setAvailability(null);
+    setCheckingAvailability(false);
+  }
 
-    setErrors((previous) => ({
-      ...previous,
-      services: "",
-    }));
-  };
+  setForm((previous) => ({
+    ...previous,
+    [field]: value,
+  }));
+
+  setErrors((previous) => ({
+    ...previous,
+    [field]: "",
+  }));
+};
+
+
+  
+const toggleService = (service) => {
+
+  // Detectar modificaciones en los servicios cotizados.
+  if (quotationDetails) {
+    setQuotationModified(true);
+  }
+
+  setForm((previous) => ({
+    ...previous,
+    services: previous.services.includes(service)
+      ? previous.services.filter((item) => item !== service)
+      : [...previous.services, service],
+  }));
+
+  setErrors((previous) => ({
+    ...previous,
+    services: "",
+  }));
+};
+
 
   const validateStep = () => {
     const nextErrors = {};
@@ -268,17 +324,44 @@ export default function FormReservation({ initialData = null }) {
   };
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
+    
+event.preventDefault();
 
-    if (!validateStep()) return;
+if (!validateStep()) return;
 
-    try {
+// Preparar la información económica de la reserva.
+const reservationData = {
+  ...form,
+
+  quotationDetails: quotationDetails
+    ? {
+        ...quotationDetails,
+
+        quotationModified,
+
+        baseTotal: quotationModified
+          ? null
+          : baseTotal,
+
+        fiscalAmount: quotationModified
+          ? null
+          : fiscalAmount,
+
+        estimatedTotal: quotationModified
+          ? null
+          : estimatedTotal,
+      }
+    : null,
+};
+
+try {
+
       const response = await fetch("/api/create-reservation", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify(reservationData),
       });
 
       const result = await response.json();
@@ -344,6 +427,26 @@ export default function FormReservation({ initialData = null }) {
         <div className="reservation-form__step">
           <h3>¡Queremos conocerte! 💕</h3>
           <p>Cuéntanos cómo podemos comunicarnos contigo.</p>
+{hasQuotation && quotedLocation && (
+  <div className="reservation-form__field">
+    <label htmlFor="reservation-quoted-location">
+      📍 Ubicación cotizada
+    </label>
+
+    <input
+      id="reservation-quoted-location"
+      type="text"
+      value={quotedLocation}
+      readOnly
+      className="reservation-form__locked-location"
+    />
+
+    <small className="reservation-form__location-note">
+      Si deseas cambiar la ubicación del evento,
+      deberás realizar una nueva cotización.
+    </small>
+  </div>
+)}
 
           <div className="reservation-form__field">
             <label htmlFor="reservation-name">
@@ -618,29 +721,121 @@ export default function FormReservation({ initialData = null }) {
               <strong>Servicios:</strong>{" "}
               {form.services.join(", ")}
             </p>
-            <p><strong>Lugar:</strong> {form.address}</p>
+            
+{hasQuotation && quotedLocation && (
+  <p>
+    <strong>Ubicación cotizada:</strong>{" "}
+    {quotedLocation}
+  </p>
+)}
+
+<p>
+  <strong>
+    {hasQuotation ? "Dirección:" : "Lugar:"}
+  </strong>{" "}
+  {form.address}
+</p>
+
           </div>
 
 
-          {hasEstimatedTotal && (
-            <div className="reservation-form__summary">
-              <h3>💖 Presupuesto estimado</h3>
+          
+{hasEstimatedTotal && !quotationModified && (
+  <div className="reservation-form__summary">
+    <h3>💖 Presupuesto estimado</h3>
 
-              <p>
-                <strong>Total estimado:</strong>{" "}
-                {estimatedTotal.toLocaleString("es-DO", {
-                  style: "currency",
-                  currency: "DOP",
-                  maximumFractionDigits: 0,
-                })}
-              </p>
+    {typeof quotationDetails?.requiresFiscalReceipt === "boolean" && (
+      <p>
+        <strong>Comprobante de crédito fiscal:</strong>{" "}
+        {requiresFiscalReceipt ? "Sí, requerido" : "No requerido"}
+      </p>
+    )}
 
-              <p>
-                Este importe es estimado y está sujeto a
-                confirmación por parte de Caritas RD.
-              </p>
-            </div>
-          )}
+    {requiresFiscalReceipt && baseTotal !== null && (
+      <>
+        <hr />
+
+        <p>
+          <strong>Subtotal antes del ajuste:</strong>{" "}
+          {quotationDetails?.locationType === "interior"
+            ? "Desde "
+            : ""}
+          {Number(baseTotal).toLocaleString("es-DO", {
+            style: "currency",
+            currency: "DOP",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          })}
+        </p>
+
+        <p>
+          <strong>
+            Ajuste por comprobante fiscal ({fiscalRate * 100}%):
+          </strong>{" "}
+          {quotationDetails?.locationType === "interior"
+            ? "Desde "
+            : ""}
+          {Number(fiscalAmount).toLocaleString("es-DO", {
+            style: "currency",
+            currency: "DOP",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          })}
+        </p>
+      </>
+    )}
+
+    <hr />
+
+    <p>
+      <strong>Total estimado:</strong>{" "}
+      {quotationDetails?.locationType === "interior"
+        ? "Desde "
+        : ""}
+      {estimatedTotal.toLocaleString("es-DO", {
+        style: "currency",
+        currency: "DOP",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })}
+    </p>
+
+    <p>
+      Este importe es estimado y está sujeto a
+      confirmación por parte de Caritas RD.
+    </p>
+  </div>
+)}
+
+
+{quotationDetails && quotationModified && (
+  <div className="reservation-form__summary">
+    <h3>💖 Presupuesto pendiente de revisión</h3>
+
+    {typeof quotationDetails.requiresFiscalReceipt === "boolean" && (
+      <p>
+        <strong>Comprobante de crédito fiscal:</strong>{" "}
+        {requiresFiscalReceipt ? "Sí, requerido" : "No requerido"}
+      </p>
+    )}
+
+    <p>
+      Has realizado cambios en los detalles de tu cotización
+      original. Nuestro equipo se comunicará contigo para
+      informarte el importe actualizado y validar tu reserva.
+    </p>
+  </div>
+)}
+
+
+{!quotationDetails && (
+  <div className="reservation-form__notice">
+    💕 No hay una cotización previa para esta reserva.
+    Nuestro equipo se comunicará contigo para informarte
+    el monto a pagar y validar tu reserva.
+  </div>
+)}
+
 
 
           <div className="reservation-form__row">

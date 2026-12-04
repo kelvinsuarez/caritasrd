@@ -594,3 +594,31 @@
     border-radius: 16px;
   }
 }
+
+
+/* =========================================
+   UBICACIÓN BLOQUEADA DE LA COTIZACIÓN
+========================================= */
+
+.reservation-form__field .reservation-form__locked-location {
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+  font-weight: 500;
+  cursor: default;
+  box-shadow: none;
+}
+
+.reservation-form__field .reservation-form__locked-location:focus {
+  border-color: #94a3b8;
+  box-shadow: none;
+}
+
+.reservation-form__location-note {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}

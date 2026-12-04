@@ -4,6 +4,8 @@ import {
   calculateServicePrice,
   calculateTransportPrice,
   calculateAdditionalHoursPrice,
+  calculateFiscalAmount,
+  FISCAL_RECEIPT_RATE,
 } from "../../shared/quotationPricing";
 
 const initialForm = {
@@ -26,6 +28,7 @@ const initialForm = {
   latitude: null,
   longitude: null,
   notes: "",
+  requiresFiscalReceipt: false,
   accepted: false,
 };
 
@@ -122,10 +125,28 @@ const transportPrice = calculateTransportPrice(
 );
 
 
-const estimatedTotal =
+
+// Presupuesto base antes del ajuste fiscal
+const baseTotal =
   transportPrice === null
     ? null
     : subtotal + additionalHoursPrice + transportPrice;
+
+// Porcentaje de ajuste por comprobante fiscal
+
+// Calculo del ajuste por comprobante fiscal
+const fiscalAmount = calculateFiscalAmount(
+  baseTotal,
+  form.requiresFiscalReceipt
+);
+
+
+// Presupuesto total estimado
+const estimatedTotal =
+  baseTotal === null
+    ? null
+    : Math.round((baseTotal + fiscalAmount) * 100) / 100;
+
 
 const formatPrice = (amount) => {
   if (amount === null || amount === undefined) {
@@ -590,6 +611,49 @@ const isFormValid =
   </div>
 )}
 
+
+{/* Comprobante de crédito fiscal */}
+
+<fieldset className="quotation-form__fiscal">
+  <legend>🧾 Comprobante fiscal</legend>
+
+  <p>¿Requieres comprobante de crédito fiscal?</p>
+
+  <div className="quotation-form__fiscal-options">
+    <label>
+      <input
+        type="radio"
+        name="fiscalReceipt"
+        checked={!form.requiresFiscalReceipt}
+        onChange={() =>
+          updateField("requiresFiscalReceipt", false)
+        }
+      />
+      <span>No, gracias.</span>
+    </label>
+
+    <label>
+      <input
+        type="radio"
+        name="fiscalReceipt"
+        checked={form.requiresFiscalReceipt}
+        onChange={() =>
+          updateField("requiresFiscalReceipt", true)
+        }
+      />
+      <span>Sí, requiero comprobante de crédito fiscal.</span>
+    </label>
+  </div>
+
+  {form.requiresFiscalReceipt && (
+    <small className="quotation-form__fiscal-note">
+      El presupuesto incluirá un ajuste del 18%
+      por la modalidad de facturación solicitada.
+    </small>
+  )}
+</fieldset>
+
+
 {form.services.length > 0 && (
   <div className="reservation-form__summary">
     <h3>Tu presupuesto estimado 💕</h3>
@@ -652,6 +716,37 @@ const isFormValid =
         ? "Incluido (RD$0)"
         : formatPrice(transportPrice)}
 </p>
+
+
+
+{form.requiresFiscalReceipt && baseTotal !== null && (
+  <div className="quotation-form__fiscal-summary">
+    <hr />
+
+    <div className="quotation-form__fiscal-subtotal">
+      <span>Subtotal antes del ajuste:</span>
+
+      <strong>
+        {form.locationType === "interior" ? "Desde " : ""}
+        {formatPrice(baseTotal)}
+      </strong>
+    </div>
+
+    <div className="quotation-form__fiscal-adjustment">
+      <span>
+        Ajuste por comprobante fiscal
+        {" "}({FISCAL_RECEIPT_RATE * 100}%):
+      </span>
+
+      <strong>
+        {form.locationType === "interior" ? "Desde " : ""}
+        {formatPrice(fiscalAmount)}
+      </strong>
+    </div>
+  </div>
+)}
+
+
 
 <hr />
 
@@ -843,12 +938,28 @@ const isFormValid =
       duration: form.duration,
       services: [...form.services],
       childrenCount: form.childrenCount,
-      
+      address: form.address,
       notes: form.notes,
-      quotationDetails: {
-        ...quotationDetails,
-        estimatedTotal,
-      },
+      
+
+quotationDetails: {
+  ...quotationDetails,
+
+  // Referencia de los servicios y duración originales.
+  originalServices: [...form.services],
+  originalDuration: Number(form.duration),
+
+  // Información económica y fiscal.
+  requiresFiscalReceipt: form.requiresFiscalReceipt,
+  baseTotal,
+  fiscalRate: form.requiresFiscalReceipt
+    ? FISCAL_RECEIPT_RATE
+    : 0,
+  fiscalAmount,
+  estimatedTotal,
+},
+
+
 
     });
   }}

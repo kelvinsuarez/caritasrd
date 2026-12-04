@@ -51,3 +51,26 @@ export function calculateAdditionalHoursPrice(duration) {
 
   return (hours - 2) * 2000;
 }
+
+
+
+// Porcentaje de ajuste por comprobante fiscal
+export const FISCAL_RECEIPT_RATE = 0.18;
+
+// Calcular el ajuste por comprobante fiscal
+export function calculateFiscalAmount(
+  baseTotal,
+  requiresFiscalReceipt = false
+) {
+  if (
+    !Number.isFinite(baseTotal) ||
+    baseTotal < 0 ||
+    requiresFiscalReceipt !== true
+  ) {
+    return 0;
+  }
+
+  return Math.round(
+    baseTotal * FISCAL_RECEIPT_RATE * 100
+  ) / 100;
+}

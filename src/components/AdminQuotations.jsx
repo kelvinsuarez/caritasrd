@@ -436,6 +436,47 @@ export default function AdminQuotations({ onClose }) {
     </strong>
   </div>
 
+
+{/* Información de comprobante fiscal */}
+
+<div className="admin-quotations__breakdown-row">
+  <span>Comprobante de crédito fiscal</span>
+
+  <strong>
+    {quotation.quotation_details?.requiresFiscalReceipt === true
+      ? "Sí, requerido"
+      : quotation.quotation_details?.requiresFiscalReceipt === false
+        ? "No requerido"
+        : "No especificado"}
+  </strong>
+</div>
+
+{quotation.quotation_details?.requiresFiscalReceipt === true && (
+  <>
+    <div className="admin-quotations__breakdown-row">
+      <span>Subtotal antes del ajuste</span>
+
+      <strong>
+        {quotation.location_type === "interior" ? "Desde " : ""}
+        {formatPrice(quotation.quotation_details?.baseTotal)}
+      </strong>
+    </div>
+
+    <div className="admin-quotations__breakdown-row">
+      <span>
+        Ajuste por comprobante fiscal (
+        {quotation.quotation_details?.fiscalRate * 100}%)
+      </span>
+
+      <strong>
+        {quotation.location_type === "interior" ? "Desde " : ""}
+        {formatPrice(quotation.quotation_details?.fiscalAmount)}
+      </strong>
+    </div>
+  </>
+)}
+
+
   <div className="admin-quotations__breakdown-total">
     <span>Presupuesto original estimado</span>
 
@@ -529,8 +570,49 @@ export default function AdminQuotations({ onClose }) {
 {/* Cierre de los detalles expandibles */}
 </div>
 
+
   </article>
 ))}
+
+{/* Controles de paginación */}
+
+{totalPages > 1 && (
+  <nav
+    className="admin-quotations__pagination"
+    aria-label="Paginación de cotizaciones"
+  >
+    <button
+      type="button"
+      className="admin-quotations__pagination-button"
+      disabled={page <= 1 || loading}
+      onClick={() => {
+        setExpandedQuotationId(null);
+        setPage((current) => Math.max(1, current - 1));
+      }}
+    >
+      ← Anterior
+    </button>
+
+    <span className="admin-quotations__pagination-info">
+      Página {page} de {totalPages}
+    </span>
+
+    <button
+      type="button"
+      className="admin-quotations__pagination-button"
+      disabled={page >= totalPages || loading}
+      onClick={() => {
+        setExpandedQuotationId(null);
+        setPage((current) =>
+          Math.min(totalPages, current + 1)
+        );
+      }}
+    >
+      Siguiente →
+    </button>
+  </nav>
+)}
+
     </div>
   )}
 
