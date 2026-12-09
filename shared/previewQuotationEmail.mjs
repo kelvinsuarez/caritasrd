@@ -33,9 +33,9 @@ const { subject, html } = buildQuotationEmail({
   },
 });
 
-// Utilizar el logo local únicamente para esta prueba.
+// Utilizar las URLs locales únicamente para esta vista previa.
 const previewHtml = html.replaceAll(
-  "https://caritasrd.netlify.app",
+  "https://caritasrd.com",
   "http://localhost:8888"
 );
 

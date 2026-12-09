@@ -57,7 +57,7 @@ export function buildQuotationEmail({
   const prices = details.servicePrices;
   const isInterior = details.locationType === "interior";
 
-  const websiteUrl = "https://caritasrd.netlify.app";
+  const websiteUrl = "https://caritasrd.com";
   const logoUrl = `${websiteUrl}/email/Logo_caritas.png`;
 
   const location = isInterior

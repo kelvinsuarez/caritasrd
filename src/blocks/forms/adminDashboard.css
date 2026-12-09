@@ -147,15 +147,6 @@
   margin: 0 auto 24px;
 }
 
-/* Botón de prueba de correo */
-
-.admin-dashboard__button--email {
-  background: #ec1763;
-}
-
-.admin-dashboard__button--email:hover:not(:disabled) {
-  background: #ca1253;
-}
 
 /* Botón de consulta de cotizaciones */
 
@@ -520,7 +511,6 @@
   gap: 10px;
 }
 
-.admin-dashboard__button--email,
 .admin-dashboard__button--quotations {
   width: 100%;
 }

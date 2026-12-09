@@ -630,11 +630,28 @@ final_total: null,
       );
     }
 
-    // Notificación al administrador después de guardar la reservación.
-    // Un error de correo no debe impedir que la solicitud se registre.
-    if (process.env.RESEND_API_KEY) {
-      try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
+  // Configuración de las notificaciones administrativas.
+const reservationEmailEnabled =
+  process.env.RESERVATION_EMAIL_ENABLED === "true";
+
+const reservationEmailFrom =
+  process.env.RESERVATION_EMAIL_FROM?.trim();
+
+const reservationEmailTo =
+  process.env.RESERVATION_EMAIL_TO?.trim();
+
+const resendApiKey = process.env.RESEND_API_KEY;
+
+// Notificación al administrador después de guardar la reservación.
+// Un error de correo no debe impedir que la solicitud se registre.
+if (
+  reservationEmailEnabled &&
+  resendApiKey &&
+  reservationEmailFrom &&
+  reservationEmailTo
+) {
+  try {
+    const resend = new Resend(resendApiKey);
 
         const escapeHtml = (value) =>
           String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -687,8 +704,8 @@ const quotedLocationLabel = quotation
 
 
         const { error: emailError } = await resend.emails.send({
-          from: "Caritas RD <onboarding@resend.dev>",
-          to: ["k_suarez22@hotmail.com"],
+          from: reservationEmailFrom,
+          to: [reservationEmailTo],
           subject: "🎨 Nueva solicitud de reservación - Caritas RD",
           html: `
             <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:28px;background:#fff7fa;border-radius:16px;">
@@ -793,7 +810,7 @@ const quotedLocationLabel = quotation
               </p>
 
               <p style="text-align:center;margin-top:28px;">
-                <a href="https://caritasrd.netlify.app/admin/dashboard"
+                <a href="https://caritasrd.com/admin/dashboard"
                    style="background:#ec1763;color:white;padding:12px 22px;text-decoration:none;border-radius:8px;">
                   Ver reservaciones
                 </a>
@@ -818,9 +835,13 @@ const quotedLocationLabel = quotation
           emailError
         );
       }
+    } else if (!reservationEmailEnabled) {
+      console.info(
+        "Notificación de reservación omitida: envío desactivado."
+      );
     } else {
       console.warn(
-        "Notificación omitida: RESEND_API_KEY no está configurada."
+        "Notificación de reservación omitida: configuración de correo incompleta."
       );
     }
 

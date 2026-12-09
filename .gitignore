@@ -28,3 +28,6 @@ dist-ssr
 
 # Local Netlify folder
 .netlify
+
+# Temporary email previews
+/public/email/preview-quotation.html
